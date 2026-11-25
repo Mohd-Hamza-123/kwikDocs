@@ -6,9 +6,11 @@ import React, { useState } from 'react'
 import { FiMenu, FiX } from "react-icons/fi";
 import Branding from "@/components/Branding";
 import { Button } from "@/components/ui/button";
+import { api, routes } from '@/lib/api/common';
 
 export default function HomeAuthNav({ user }: any) {
 
+    console.log(user)
     const [open, setOpen] = useState(false);
 
     const links = [
@@ -25,6 +27,10 @@ export default function HomeAuthNav({ user }: any) {
 
     ]
 
+    const handleLogout = async () => {
+        await api.post({ url: routes.logout })
+    }
+
     return (
         <header className="sticky top-0 z-30 border-b border-white/10 bg-black/40 backdrop-blur-xl">
             <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
@@ -40,7 +46,7 @@ export default function HomeAuthNav({ user }: any) {
                             {link.name}
                         </Link>
                     ))}
-                    {user && <Button variant={"destructive"} >
+                    {user && <Button variant={"destructive"} onClick={handleLogout}>
                         Logout
                     </Button>}
                 </nav>

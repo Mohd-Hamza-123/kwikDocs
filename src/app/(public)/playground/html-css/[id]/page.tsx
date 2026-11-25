@@ -4,12 +4,13 @@ import dynamic from 'next/dynamic';
 import { toast } from '@/hooks/use-toast';
 import { svgIcons } from '@/components/icons';
 import { CodeSaveDialog } from '@/components';
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import sanitizeHtml from '@/utils/Sanitize-html';
 import usePlayground from '@/hooks/use-playground';
-import { useAppSelector } from '@/lib/hooks/hooks';
+import useCurrentUser from '@/hooks/use-current-user';
 import { injectCssIntoHtml } from '@/utils/InjectCssIntoHtml';
+
 const HtmlMonacoEditor = dynamic(() => import('@/components/Code-Editor/Monaco/HtmlMonacoEditor'), { ssr: false })
 const CssMonacoEditor = dynamic(() => import('@/components/Code-Editor/Monaco/CssMonacoEditor'), { ssr: false })
 
@@ -22,11 +23,12 @@ const Page = () => {
 
     const { createProject } = usePlayground()
     const [outputToggle, setOutputToggle] = useState(false)
-    const userData = useAppSelector((state) => state.auth.userData);
-    
+    const userData = useCurrentUser()
+
     const [visible, setVisible] = useState<'html' | 'css' | 'output'>('html');
 
     const executeCode = () => {
+
         try {
 
             const htmlCode = htmlRef.current?.getValue?.() ?? ''
@@ -62,16 +64,18 @@ const Page = () => {
     }
 
     const saveProject = async (title: string, description: string) => {
+
         const html = htmlRef.current?.getValue?.() ?? ''
         const css = cssRef.current?.getValue?.() ?? ''
 
         createProject({
+            techStack : "html-css",
             html,
             css,
-            user: userData?._id!,
+            user: userData?._id,
             title,
-            description,
-            views : 0
+            ...(description !== "" && { description }),
+            views: 0
         })
     }
 
@@ -99,9 +103,9 @@ const Page = () => {
                     <svgIcons.play className="w-4 h-4 md:w-7 md:h-7" />
                 </Button>
 
-                {/* <CodeSaveDialog
+                <CodeSaveDialog
                     saveProject={saveProject}
-                /> */}
+                />
 
             </div>
 

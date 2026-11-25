@@ -11,6 +11,10 @@ const playgroundSchema = new Schema({
         type: String,
         trim: true
     },
+    techStack: {
+        type: String,
+        enum: ["html-css", "html-css-javascript", "python"]
+    },
     user: {
         type: Types.ObjectId,
         ref: "users",

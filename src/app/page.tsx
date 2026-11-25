@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import siteConfig from "@/conf/site";
 import { getCurrentUser } from "@/lib/auth";
@@ -8,8 +7,6 @@ import { FiCode, FiBookOpen, FiZap } from "react-icons/fi";
 export default async function Home() {
 
     const user = await getCurrentUser()
-
-    // console.log(user)
 
     return (
         <div className="relative min-h-screen overflow-x-hidden bg-[#07070c] text-gray-100 antialiased selection:bg-violet-500/30 selection:text-white">

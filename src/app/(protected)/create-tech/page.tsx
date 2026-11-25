@@ -11,7 +11,6 @@ import { api, routes } from "@/lib/api/common";
 import React, { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-// import { getAllTechnology } from "@/lib/getAllTechnology";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks/hooks";
 import {
     useMutation,
@@ -130,11 +129,13 @@ const CreateTech = () => {
     const submit = async (data: any) => {
 
         const formData = new FormData();
+
         if (data.image) {
             formData.append("image", data.image);
             formData.append('userId', userData?._id!);
             formData.append('folder', 'kwikdocs/technologies');
         }
+        
         if (data.name) {
             formData.append("name", data.name)
         }

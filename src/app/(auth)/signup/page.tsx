@@ -7,9 +7,11 @@ import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, routes } from "@/lib/api/common";
+import { ApiError } from "@/lib/api/api-error";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useMutation } from "@tanstack/react-query";
+import { handleApiError } from "@/lib/api/api-utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signupSchema, type Signup } from "@/lib/validation/authSchema";
 
@@ -25,18 +27,20 @@ const SignupPage = () => {
   });
 
   const mutation = useMutation({
+
     mutationFn: api.post,
     onError: (error: unknown) => {
-      console.error(error)
-      const message = error instanceof Error ? error.message : "something went wrong"
+
+      const { message, title } = handleApiError(error)
+
       toast({
+        title,
         variant: "destructive",
-        title: "Signup failed",
         description: message
       });
     },
     onSuccess: (data) => {
-      // console.log(data)
+
       if (data.isMailSent) {
         toast({
           variant: "default",
@@ -126,14 +130,14 @@ const SignupPage = () => {
       </Button>
 
       {/* Divider */}
-      {/* <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4">
         <span className="h-px flex-1 bg-neutral-800" />
         <span className="text-xs text-neutral-500">OR</span>
         <span className="h-px flex-1 bg-neutral-800" />
-      </div> */}
+      </div>
 
       {/* Social auth buttons – same style as login */}
-      {/* <div className="space-y-3">
+      <div className="space-y-3">
         <Button
           type="button"
           variant="outline"
@@ -145,19 +149,7 @@ const SignupPage = () => {
           </span>
           <span>Sign up with GitHub</span>
         </Button>
-
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full border-neutral-700 text-neutral-200 hover:bg-neutral-900/70 flex items-center justify-center gap-2"
-        // onClick={handleGoogleSignup}
-        >
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white text-[11px] font-bold text-neutral-900">
-            G
-          </span>
-          <span>Sign up with Google</span>
-        </Button>
-      </div> */}
+      </div>
     </form>
   );
 };

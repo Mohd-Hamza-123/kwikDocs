@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
     try {
         
         await connectDB()
-        await connectRedis()
+        // await connectRedis()
         const sessionId = request.cookies.get("sessionId")?.value
 
         if (!sessionId) {
@@ -19,25 +19,25 @@ export async function GET(request: NextRequest) {
             }, { status: 401 });
         }
 
-        const key = `auth:me:${sessionId}`;
+        // const key = `auth:me:${sessionId}`;
 
-        const limit = await rateLimit(key, 100, 60 * 15);
+        // const limit = await rateLimit(key, 100, 60 * 15);
 
-        if (!limit.success) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    message: limit.message,
-                    retryAfter: limit.retryAfter,
-                },
-                {
-                    status: 429,
-                    // headers: {
-                    //     "Retry-After": String(limit.retryAfter),
-                    // },
-                }
-            );
-        }
+        // if (!limit.success) {
+        //     return NextResponse.json(
+        //         {
+        //             success: false,
+        //             message: limit.message,
+        //             retryAfter: limit.retryAfter,
+        //         },
+        //         {
+        //             status: 429,
+        //             // headers: {
+        //             //     "Retry-After": String(limit.retryAfter),
+        //             // },
+        //         }
+        //     );
+        // }
 
         const session = await Session.findOne({
             sessionId,

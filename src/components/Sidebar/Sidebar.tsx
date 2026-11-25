@@ -5,12 +5,13 @@ import {
     SheetHeader,
     SheetContent,
 } from "@/components/ui/sheet"
-import React, { useEffect } from "react"
 import { Button } from "../ui/button"
 import { ThemeToggle } from "@/index"
+import React, { useEffect } from "react"
 import SidebarLinks from "./SidebarLinks"
 import { useRouter } from "next/navigation"
 import { IoMdLogOut } from "react-icons/io"
+import useCurrentUser from "@/hooks/use-current-user"
 import { useTypicalContext } from "@/context/Typical-Context"
 import { useAppDispatch, useAppSelector } from "@/lib/hooks/hooks"
 
@@ -18,8 +19,7 @@ const Sidebar = () => {
     
     const router = useRouter()
     const dispatch = useAppDispatch()
-    const userData = useAppSelector((state) => state.auth.userData)
-    const userStatus = useAppSelector((state) => state.auth.userStatus)
+    const userData = useCurrentUser()
     const { isSideBarOpen, setIsSideBarOpen } = useTypicalContext()
 
     const closeSideBar = () => setIsSideBarOpen(false)
@@ -64,7 +64,7 @@ const Sidebar = () => {
       
 
                 {/* USER FOOTER */}
-                {userStatus && (
+                {userData && (
                     <div className="mt-2 border-t border-border/50 pt-4 flex items-center justify-between gap-3">
                         <Button
                             variant="destructive"
@@ -76,6 +76,7 @@ const Sidebar = () => {
                         </Button>
                     </div>
                 )}
+
             </SheetContent>
         </Sheet>
     )

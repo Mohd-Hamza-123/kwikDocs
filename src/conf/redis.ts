@@ -24,6 +24,10 @@ if (!globalForRedis.redisClient) {
   globalForRedis.redisClient = redisClient;
 }
 
+redisClient.on("connect", () => {
+  console.log("Redis connection established");
+});
+
 redisClient.on("error", (err) => {
   console.error("Redis Client Error:", err);
 });

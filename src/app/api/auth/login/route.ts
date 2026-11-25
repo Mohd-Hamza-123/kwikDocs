@@ -15,11 +15,11 @@ export async function POST(request: NextRequest) {
     try {
 
         await connectDB();
-        await connectRedis()
+
+        // await connectRedis()
         const body = await request.json();
         const validate = loginSchema.safeParse(body)
-
-
+        console.log("Hello", validate)
 
         if (!validate.success) {
             return NextResponse.json({
@@ -34,22 +34,22 @@ export async function POST(request: NextRequest) {
         const ip = request.headers.get("x-forwarded-for")?.split(",")[0] ||
             "unknown";
 
-    
 
-        const key = `auth:login:${ip}:${email}`
-        const limit = await rateLimit(key, LIMIT, WINDOW)
 
-        console.log(limit)
+        // const key = `auth:login:${ip}:${email}`
+        // const limit = await rateLimit(key, LIMIT, WINDOW)
 
-        if (!limit.success) {
-            return NextResponse.json(
-                {
-                    message: limit.message,
-                    retryAfter: limit?.retryAfter
-                },
-                { status: 429 }
-            );
-        }
+        // console.log(limit)
+
+        // if (!limit.success) {
+        //     return NextResponse.json(
+        //         {
+        //             message: limit.message,
+        //             retryAfter: limit?.retryAfter
+        //         },
+        //         { status: 429 }
+        //     );
+        // }
 
         const user = await User.findOne({ email }).select("+password")
 

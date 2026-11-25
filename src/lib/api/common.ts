@@ -1,4 +1,5 @@
 import conf from "@/conf/conf"
+import { ApiError } from "./api-error"
 type RouteParams = Record<string, string | number>
 type QueryParams = Record<string, string | number | boolean>
 type apiRequestOptions = {
@@ -9,18 +10,17 @@ type apiRequestOptions = {
 }
 
 async function responseHandler(response: Response) {
-    try {
-        const data = await response.json()
-        if (!response.ok) {
-            throw new Error(data?.message || "something went wrong")
-        }
-        return data
-    } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : "Internal Server Error"
-        // console.log(message)
-        throw new Error(message)
+    const data = await response.json()
+
+    console.log("response.ok = ", response.ok)
+
+    if (!response.ok) {
+        // console.log(data)
+        throw new ApiError(data.message, response.status, data?.errors, data)
     }
+    return data
 }
+
 function queryParameterHandler(url: string, query?: QueryParams,) {
 
     if (!query || Object.entries(query).length === 0) {
@@ -53,14 +53,15 @@ function routeParameterHandler(url: string, routeParams?: RouteParams) {
 }
 
 export const routes = {
+    me: "/api/auth/me",
+    searchDocs: "/api/tech",
     login: "/api/auth/login",
     register: "/api/auth/signup",
     verifyEmail: "/api/auth/verify-email",
-    forgotPassword: "/api/auth/forgot-password",
     resetPassword: "/api/auth/reset-password",
-    me: "/api/auth/me",
     createTechnology: "/api/tech/create-tech",
-    searchDocs : "/api/tech"
+    forgotPassword: "/api/auth/forgot-password",
+    logout: "/api/auth/logout"
 }
 
 const baseUrl = process.env.NODE_ENV === "production" ? conf.EXPRESS_BASE_URL : "http://localhost:8000"
@@ -69,7 +70,7 @@ const baseUrl = process.env.NODE_ENV === "production" ? conf.EXPRESS_BASE_URL : 
 export const expressRoutes = {
     getDocs: `${baseUrl}/api/docs/tech`,
     getSingleDoc: `${baseUrl}/api/docs/slug`,
-    searchDocs : `${baseUrl}/api/docs`
+    searchDocs: `${baseUrl}/api/docs`
 }
 
 export const api = {
@@ -95,9 +96,7 @@ export const api = {
             const responseData = await responseHandler(response)
             return responseData
         } catch (error) {
-            const message = error instanceof Error ? error.message : "Internal Server Error"
-            console.log(message)
-            throw new Error(message)
+            throw error
         }
     },
     get: async ({ query, url, route }: apiRequestOptions) => {
@@ -110,9 +109,7 @@ export const api = {
             return await responseHandler(response)
 
         } catch (error) {
-            const message = error instanceof Error ? error.message : "Internal Server Error"
-            console.error(message)
-            throw new Error(message)
+            throw error
         }
     }
 }

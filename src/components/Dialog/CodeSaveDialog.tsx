@@ -16,15 +16,26 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog"
 import { Textarea } from "../ui/textarea"
+import { useAppSelector } from "@/lib/hooks/hooks"
+import { toast } from "@/hooks/use-toast"
+import useCurrentUser from "@/hooks/use-current-user"
 
 export default function CodeSaveDialog({ saveProject }: {
     saveProject: (title: string, description: string) => void
 }) {
 
+    const userData = useCurrentUser()
     const [open, setOpen] = useState<boolean>(false)
 
     const submit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
+        if (!userData) {
+            toast({
+                title: "You must be logged in to save a project",
+                variant: "default"
+            })
+            return
+        }
         const formData = new FormData(e.currentTarget)
         const title = (formData.get("title") as string) || ""
         const description = (formData.get("description") as string) || ""
@@ -33,8 +44,8 @@ export default function CodeSaveDialog({ saveProject }: {
     }
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
+        <Dialog open={open} onOpenChange={setOpen} >
+            <DialogTrigger asChild className={`${userData ? "" : "hidden"}`}>
                 <Button
                     onClick={() => setOpen(true)}
                     variant='secondary'

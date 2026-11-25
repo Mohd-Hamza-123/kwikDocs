@@ -24,7 +24,7 @@ const SearchDocs = () => {
     const [technology, setTechnology] = useState<string>("all")
     const { setIsDocSearchOpen, isDocSearchOpen } = useTypicalContext()
 
-    console.log(searchedDocs)
+  
 
     const submit = async (data: any) => {
 

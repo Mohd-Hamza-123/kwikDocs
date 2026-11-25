@@ -5,14 +5,11 @@ import { svgIcons } from "../icons";
 import { CiLogin } from "react-icons/ci";
 import { TbPencilCode } from "react-icons/tb";
 import { BiLogInCircle } from "react-icons/bi";
-import { useAppSelector } from '@/lib/hooks/hooks';
 import useCurrentUser from '@/hooks/use-current-user';
 
 const SidebarLinks = ({ closeSideBar }: { closeSideBar: any }) => {
 
-    const { data: user } = useCurrentUser()
-    const userStatus = useAppSelector((state) => state.auth.userStatus)
-    const userData = useAppSelector((state) => state.auth.userData)
+    const userData = useCurrentUser();
 
     const navLinks = [
         {
@@ -25,13 +22,13 @@ const SidebarLinks = ({ closeSideBar }: { closeSideBar: any }) => {
             slug: '/signup',
             name: 'Sign Up',
             icon: <BiLogInCircle className="h-5 w-5" />,
-            isVisible: user?.success ? false : true
+            isVisible: userData ? false : true
         },
         {
             slug: '/login',
             name: 'Login',
             icon: <CiLogin className="w-5 h-5" />,
-            isVisible: user?.success ? false : true
+            isVisible: userData ? false : true
         },
         {
             slug: "/playground",
@@ -44,12 +41,6 @@ const SidebarLinks = ({ closeSideBar }: { closeSideBar: any }) => {
             name: "Playground Projects",
             icon: <svgIcons.playgroundProject className="w-5 h-5 fill-gray-800 dark:fill-white" />,
             isVisible: userData ? true : false
-        },
-        {
-            slug: '/create-docs',
-            name: 'Create Document',
-            icon: <svgIcons.createDoc className="w-5 h-5" />,
-            isVisible: userData?.isAdmin ? true : false
         },
         {
             slug: '/create-tech',

@@ -16,6 +16,7 @@ export interface IUser {
 
 
 export type PlaygroundInput = {
+  techStack : string;
   html?: string;
   css?: string;
   title: string;
