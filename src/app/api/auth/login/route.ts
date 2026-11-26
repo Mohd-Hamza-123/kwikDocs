@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
         // await connectRedis()
         const body = await request.json();
         const validate = loginSchema.safeParse(body)
-        console.log("Hello", validate)
+        // console.log("Hello", validate)
 
         if (!validate.success) {
             return NextResponse.json({
@@ -36,20 +36,20 @@ export async function POST(request: NextRequest) {
 
 
 
-        // const key = `auth:login:${ip}:${email}`
-        // const limit = await rateLimit(key, LIMIT, WINDOW)
+        const key = `auth:login:${ip}:${email}`
+        const limit = await rateLimit(key, LIMIT, WINDOW)
 
         // console.log(limit)
 
-        // if (!limit.success) {
-        //     return NextResponse.json(
-        //         {
-        //             message: limit.message,
-        //             retryAfter: limit?.retryAfter
-        //         },
-        //         { status: 429 }
-        //     );
-        // }
+        if (!limit.success) {
+            return NextResponse.json(
+                {
+                    message: limit.message,
+                    retryAfter: limit?.retryAfter
+                },
+                { status: 429 }
+            );
+        }
 
         const user = await User.findOne({ email }).select("+password")
 

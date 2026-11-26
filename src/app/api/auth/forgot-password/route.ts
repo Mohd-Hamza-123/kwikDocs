@@ -12,9 +12,9 @@ const WINDOW = 60 * 60; // 1 hour
 export async function POST(request: NextRequest) {
     try {
 
+        console.log("Forgot password request received...")
         await connectDB();
         await connectRedis();
-
         const email = request.nextUrl.searchParams.get("email")
         console.log(email)
 
@@ -57,7 +57,6 @@ export async function POST(request: NextRequest) {
             emailType: RESET_PASSWORD,
             userId: user?._id.toString()
         })
-
 
         if (!mail.success) {
             return NextResponse.json({

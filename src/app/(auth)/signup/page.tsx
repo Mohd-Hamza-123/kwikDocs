@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, routes } from "@/lib/api/common";
-import { ApiError } from "@/lib/api/api-error";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useMutation } from "@tanstack/react-query";
@@ -27,12 +26,9 @@ const SignupPage = () => {
   });
 
   const mutation = useMutation({
-
     mutationFn: api.post,
     onError: (error: unknown) => {
-
       const { message, title } = handleApiError(error)
-
       toast({
         title,
         variant: "destructive",
@@ -40,13 +36,7 @@ const SignupPage = () => {
       });
     },
     onSuccess: (data) => {
-
-      if (data.isMailSent) {
-        toast({
-          variant: "default",
-          description: "Verify Email has been sent "
-        });
-      }
+      if (data.isMailSent) toast({ variant: "default", description: "Verify Email has been sent " });
       router.replace("/");
     }
   });
@@ -143,7 +133,7 @@ const SignupPage = () => {
           variant="outline"
           className="w-full border-neutral-700 text-neutral-200 hover:bg-neutral-900/70 flex items-center justify-center gap-2"
         // onClick={handleGithubSignup}
-        >
+>
           <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-neutral-800 text-xs">
             GH
           </span>

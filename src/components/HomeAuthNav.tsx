@@ -2,33 +2,49 @@
 
 import Link from 'next/link';
 import { cn } from "@/lib/utils";
+import { User } from '@/types/user';
+import { Spinner } from './ui/spinner';
 import React, { useState } from 'react'
-import { FiMenu, FiX } from "react-icons/fi";
+import { toast } from '@/hooks/use-toast';
+import { useRouter } from "next/navigation";
 import Branding from "@/components/Branding";
-import { Button } from "@/components/ui/button";
 import { api, routes } from '@/lib/api/common';
+import { Button } from "@/components/ui/button";
+import { handleApiError } from '@/lib/api/api-utils';
+import { FiMenu, FiX, FiLogOut } from "react-icons/fi";
 
-export default function HomeAuthNav({ user }: any) {
+type HomeAuthNavProps = {
+    user: User | null;
+};
 
-    console.log(user)
+const logoutButtonClass =
+    "gap-2 rounded-lg border border-red-500/40 bg-red-500/10 text-red-300 " +
+    "transition-colors hover:border-red-400/60 hover:bg-red-500/20 hover:text-red-200 " +
+    "focus-visible:ring-red-400/50 disabled:opacity-60";
+
+export default function HomeAuthNav({ user }: HomeAuthNavProps) {
+
+    const router = useRouter();
     const [open, setOpen] = useState(false);
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
 
     const links = [
-        {
-            name: "Create Account",
-            href: "/signup",
-            isHidden: user ? true : false
-        },
-        {
-            name: "Login",
-            href: "/login",
-            isHidden: user ? true : false
-        },
-
+        { name: "Create Account", href: "/signup", isHidden: user ? true : false },
+        { name: "Login", href: "/login", isHidden: user ? true : false },
     ]
 
     const handleLogout = async () => {
-        await api.post({ url: routes.logout })
+        setIsLoggingOut(true);
+        try {
+            await api.post({ url: routes.logout })
+            setOpen(false);
+            router.refresh();
+        } catch (error) {
+            const { title, message } = handleApiError(error)
+            toast({ title, variant: "destructive", description: message })
+        } finally {
+            setIsLoggingOut(false);
+        }
     }
 
     return (
@@ -40,15 +56,25 @@ export default function HomeAuthNav({ user }: any) {
                 <nav className="hidden items-center gap-8 text-sm font-medium text-gray-300 md:flex">
                     {links.map((link) => (
                         <Link
+                            key={link.name}
                             href={link.href}
                             className={cn(link.isHidden ? "hidden" : "", "transition hover:text-white")}
                         >
                             {link.name}
                         </Link>
                     ))}
-                    {user && <Button variant={"destructive"} onClick={handleLogout}>
-                        Logout
-                    </Button>}
+                    {user && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={handleLogout}
+                            disabled={isLoggingOut}
+                            className={logoutButtonClass}
+                        >
+                            <FiLogOut size={16} />
+                            {isLoggingOut ? "Logging out..." : "Logout"}
+                        </Button>
+                    )}
                 </nav>
 
                 <Button
@@ -62,14 +88,35 @@ export default function HomeAuthNav({ user }: any) {
             </div>
 
             {open && (
-                <div className="md:hidden from-indigo-600/40 via-purple-500/30 to-cyan-400/20">
-                    <nav className="flex flex-col px-6 py-4 text-sm font-medium text-gray-300">
-                        <Link href="/signup" onClick={() => setOpen(false)} className="py-3 hover:text-white">
-                            Sign Up
-                        </Link>
-                        <Link href="/app/playground" onClick={() => setOpen(false)} className="py-3 hover:text-white">
+                <div className="border-t border-white/10 bg-gradient-to-br from-indigo-600/40 via-purple-500/30 to-cyan-400/20 md:hidden">
+                    <nav className="flex flex-col gap-1 px-6 py-4 text-sm font-medium text-gray-300">
+                        <Link
+                            href="/app/playground"
+                            onClick={() => setOpen(false)}
+                            className="rounded-md px-3 py-3 transition hover:bg-white/10 hover:text-white"
+                        >
                             Playground
                         </Link>
+
+                        {user ? (
+                            <Button
+                                variant="ghost"
+                                onClick={handleLogout}
+                                disabled={isLoggingOut}
+                                className={cn(logoutButtonClass, "mt-3 w-full justify-center")}
+                            >
+                                <FiLogOut size={16} />
+                                {isLoggingOut ? <Spinner/> : "Logout"}
+                            </Button>
+                        ) : (
+                            <Link
+                                href="/signup"
+                                onClick={() => setOpen(false)}
+                                className="rounded-md px-3 py-3 transition hover:bg-white/10 hover:text-white"
+                            >
+                                Sign Up
+                            </Link>
+                        )}
                     </nav>
                 </div>
             )}

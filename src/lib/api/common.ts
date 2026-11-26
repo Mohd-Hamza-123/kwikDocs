@@ -12,7 +12,7 @@ type apiRequestOptions = {
 async function responseHandler(response: Response) {
     const data = await response.json()
 
-    console.log("response.ok = ", response.ok)
+    // console.log("response.ok = ", response.ok)
 
     if (!response.ok) {
         // console.log(data)
@@ -104,7 +104,7 @@ export const api = {
 
             const routeUrl = routeParameterHandler(url, route)
             const finalUrl = queryParameterHandler(routeUrl, query)
-            console.log(finalUrl)
+            // console.log(finalUrl)
             const response = await fetch(finalUrl)
             return await responseHandler(response)
 

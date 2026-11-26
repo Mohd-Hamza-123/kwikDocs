@@ -17,7 +17,6 @@ const Navbar = () => {
 
     const { setIsSideBarOpen, setIsDocSearchOpen } = useTypicalContext();
 
-
     const closeSideBar = () => setIsSideBarOpen(false)
 
     const sideBarToggle = () => setIsSideBarOpen((prev) => !prev)

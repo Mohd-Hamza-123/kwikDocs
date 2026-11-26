@@ -29,8 +29,6 @@ const SearchDocs = () => {
     const submit = async (data: any) => {
 
         const value = data.value
-        // console.log(value)
-        // console.log(technology)
 
         const response = await api.get({
             url: expressRoutes.searchDocs,

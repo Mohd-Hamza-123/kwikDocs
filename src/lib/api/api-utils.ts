@@ -35,7 +35,6 @@ export function handleApiError(error: unknown) {
     }
 
     return {
-        title: "Request failed",
-        description: "An unexpected error occurred.",
+        message: "An unexpected error occurred.",
     }
 }

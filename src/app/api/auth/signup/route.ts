@@ -67,13 +67,11 @@ export async function POST(request: NextRequest) {
         })
 
         const user = await createUser.save();
-        // const mailResponse = await sendEmail({
-        //     email,
-        //     emailType: VERIFY_EMAIL,
-        //     userId: user._id.toString()
-        // });
-
-        const mailResponse = {success : false}
+        const mailResponse = await sendEmail({
+            email,
+            emailType: VERIFY_EMAIL,
+            userId: user._id.toString()
+        });
 
         return await createSession(String(user._id), mailResponse.success)
 

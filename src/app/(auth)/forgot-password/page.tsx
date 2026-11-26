@@ -6,6 +6,7 @@ import { api, routes } from '@/lib/api/common'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { useMutation } from '@tanstack/react-query'
+import { handleApiError } from '@/lib/api/api-utils'
 import { emailSchema } from '@/lib/validation/authSchema'
 
 const ForgotPassword = () => {
@@ -13,8 +14,7 @@ const ForgotPassword = () => {
     const mutation = useMutation({
         mutationFn: api.post,
         onError: (error: unknown) => {
-            console.error(error)
-            const message = error instanceof Error ? error.message : "something went wrong"
+            const { message } = handleApiError(error)
             toast({
                 variant: "destructive",
                 title: "Failed",
@@ -48,7 +48,6 @@ const ForgotPassword = () => {
 
         email = validationResult.data
         mutation.mutate({ url: routes.forgotPassword, query: { email } })
-
     }
 
     return (
