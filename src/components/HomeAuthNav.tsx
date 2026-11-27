@@ -1,5 +1,4 @@
 "use client"
-
 import Link from 'next/link';
 import { cn } from "@/lib/utils";
 import { User } from '@/types/user';
@@ -12,6 +11,7 @@ import { api, routes } from '@/lib/api/common';
 import { Button } from "@/components/ui/button";
 import { handleApiError } from '@/lib/api/api-utils';
 import { FiMenu, FiX, FiLogOut } from "react-icons/fi";
+import { useQueryClient } from '@tanstack/react-query';
 
 type HomeAuthNavProps = {
     user: User | null;
@@ -24,7 +24,8 @@ const logoutButtonClass =
 
 export default function HomeAuthNav({ user }: HomeAuthNavProps) {
 
-    const router = useRouter();
+    const router = useRouter();    
+    const queryClient = useQueryClient()
     const [open, setOpen] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -39,6 +40,7 @@ export default function HomeAuthNav({ user }: HomeAuthNavProps) {
             await api.post({ url: routes.logout })
             setOpen(false);
             router.refresh();
+            queryClient.clear()
         } catch (error) {
             const { title, message } = handleApiError(error)
             toast({ title, variant: "destructive", description: message })
@@ -106,7 +108,7 @@ export default function HomeAuthNav({ user }: HomeAuthNavProps) {
                                 className={cn(logoutButtonClass, "mt-3 w-full justify-center")}
                             >
                                 <FiLogOut size={16} />
-                                {isLoggingOut ? <Spinner/> : "Logout"}
+                                {isLoggingOut ? <Spinner /> : "Logout"}
                             </Button>
                         ) : (
                             <Link

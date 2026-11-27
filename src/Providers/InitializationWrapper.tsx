@@ -14,9 +14,9 @@ const InitializationWrapper = ({ children }: { children: ReactNode }) => {
     useEffect(() => {
         const editorTheme = localStorage.getItem("editorTheme") || 'monokai'
         dispatch(changeTheme({ theme: editorTheme }))
-    }, [])
+    }, [dispatch])
 
-    return children
+    return <>{children}</>
 }
 
 export default InitializationWrapper

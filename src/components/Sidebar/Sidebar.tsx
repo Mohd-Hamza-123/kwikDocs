@@ -9,22 +9,21 @@ import { Button } from "../ui/button"
 import { ThemeToggle } from "@/index"
 import React, { useEffect } from "react"
 import SidebarLinks from "./SidebarLinks"
-import { useRouter } from "next/navigation"
+import useLogout from "@/hooks/use-logout"
 import { IoMdLogOut } from "react-icons/io"
 import useCurrentUser from "@/hooks/use-current-user"
 import { useTypicalContext } from "@/context/Typical-Context"
-import { useAppDispatch, useAppSelector } from "@/lib/hooks/hooks"
 
 const Sidebar = () => {
-    
-    const router = useRouter()
-    const dispatch = useAppDispatch()
+
     const userData = useCurrentUser()
     const { isSideBarOpen, setIsSideBarOpen } = useTypicalContext()
 
     const closeSideBar = () => setIsSideBarOpen(false)
 
     if (!isSideBarOpen) return null
+
+    const { logout, isLoggingOut } = useLogout()
 
     return (
         <Sheet open={isSideBarOpen} onOpenChange={setIsSideBarOpen}>
@@ -59,17 +58,14 @@ const Sidebar = () => {
                         <SidebarLinks closeSideBar={closeSideBar} />
                     </div>
                 </nav>
-
-
-      
-
                 {/* USER FOOTER */}
                 {userData && (
                     <div className="mt-2 border-t border-border/50 pt-4 flex items-center justify-between gap-3">
                         <Button
                             variant="destructive"
                             size="sm"
-                            // onClick={logout}
+                            onClick={logout}
+                            disabled={isLoggingOut}
                             className="gap-2 rounded-full px-3 transition-all duration-200 hover:scale-[1.02]">
                             <IoMdLogOut className="text-base" />
                             <span className="hidden sm:inline">Logout</span>

@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
         const x: string = typeof folder === "string" ? folder : "";
 
         const imageObject = await uploadImage(image, x);
-
+        console.log(imageObject)
         const creatingTech = new TechModel({
             name,
             description,

@@ -2,34 +2,27 @@ import conf from "@/conf/conf";
 import nodemailer from "nodemailer";
 import connectDB from "@/conf/database";
 import { NextRequest, NextResponse } from "next/server";
+import uploadImage from "@/lib/imageConfig/imageUpload";
 
 export async function POST(request: NextRequest) {
     try {
-        console.log("Sending test email...")
-        await connectDB();
-        const body = await request.json();
-        const { email } = body
-        const transporter = nodemailer.createTransport({
-            host: "smtp.gmail.com",
-            port: 587,
-            auth: {
-                user: conf.mail_user,
-                pass: conf.mail_password
-            }
-        });
 
-        const mailOptions = {
-            from: conf.mail_user,
-            to: email,
-            subject: "Testing",
-            html: "<h1>Testing</h1><p>This is a test email.</p>",
+        const formData = await request.formData();
+        const image = formData.get("image")
+
+        if (!(image instanceof File)) {
+            return NextResponse.json({
+                success: false,
+                message: "Image file is required"
+            }, { status: 400 });
         }
 
-        const response = await transporter.sendMail(mailOptions);
+        const imageObject = await uploadImage(image, "Test");
+        console.log(imageObject)
 
         return NextResponse.json({
             success: true,
-            response
+            // response
         }, { status: 200 });
 
     } catch (error: unknown) {

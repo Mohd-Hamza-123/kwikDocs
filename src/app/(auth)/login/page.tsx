@@ -37,7 +37,6 @@ export default function LoginPage() {
     onSuccess: (data) => {
       // console.log(data)
       dispatch(login({ userData: data.data }))
-      toast({ title: data.message });
       router.replace("/");
     },
   });

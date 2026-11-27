@@ -15,11 +15,10 @@ export async function POST(request: NextRequest) {
     try {
 
         await connectDB();
-
-        // await connectRedis()
+        await connectRedis()
         const body = await request.json();
         const validate = loginSchema.safeParse(body)
-        // console.log("Hello", validate)
+      
 
         if (!validate.success) {
             return NextResponse.json({
